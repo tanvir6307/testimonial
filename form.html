@@ -197,12 +197,13 @@
                         <div class="field"><label for="input2">Father's Name</label><input type="text" id="input2"></div>
                         <div class="field"><label for="input3">Mother's Name</label><input type="text" id="input3"></div>
                         <div class="field"><label for="input4">Student ID</label><input type="text" id="input4"></div>
-                        <div class="field"><label for="input5">Registration No</label><input type="text" id="input5"></div>
+                        <div class="field" data-skip="mscpro"><label for="input5">Registration No</label><input type="text" id="input5"></div>
                         <div class="field"><label for="input6">Session</label><input type="text" id="input6"></div>
+                        <div class="field" data-only="mscpro"><label for="input12">Program</label><input type="text" id="input12" placeholder="e.g. Applied Physics and Electronics"></div>
                         <div class="field"><label for="input7">Exam Year</label><input type="text" id="input7"></div>
-                        <div class="field"><label for="input8">Held In</label><input type="text" id="input8"></div>
+                        <div class="field" data-skip="mscpro"><label for="input8">Held In</label><input type="text" id="input8"></div>
                         <div class="field"><label for="input9">CGPA</label><input type="text" id="input9"></div>
-                        <div class="field"><label for="input10">Letter Grade</label><input type="text" id="input10"></div>
+                        <div class="field" data-skip="mscpro"><label for="input10">Letter Grade</label><input type="text" id="input10"></div>
                         <div class="field"><label for="input11">Date</label><input type="text" id="input11"></div>
                     </div>
                 </form>
@@ -264,12 +265,39 @@
                     { id: 'input0',  font: 'data',   size: 13, align: 'left',   x: 95,      y: 428.32 }, // Sl No
                     { id: 'input11', font: 'data',   size: 14, align: 'left',   x: 150,     y: 77.32 }, // Date
                 ]
+            },
+            mscpro: {
+                // Wording follows the department's M.Sc (Professional) testimonial:
+                // no Registration No / Held In / Letter Grade on this certificate.
+                title: 'M.Sc (Professional) Testimonial',
+                template: () => window.MSCPRO_TEMPLATE_PDF_B64,
+                fields: [
+                    { id: 'input1',  font: 'callig', size: 20, align: 'center', cx: 475.08, y: 379.32 }, // Name
+                    { id: 'input2',  font: 'callig', size: 20, align: 'center', cx: 473.22, y: 354.32 }, // Father
+                    { id: 'input3',  font: 'callig', size: 20, align: 'center', cx: 427.19, y: 328.32 }, // Mother
+                    { id: 'input4',  font: 'data',   size: 14, align: 'center', cx: 331.72, y: 301.82 }, // Student ID
+                    { id: 'input6',  font: 'data',   size: 14, align: 'center', cx: 651.98, y: 301.82 }, // Session (same line as Student ID)
+                    { id: 'input12', font: 'data',   size: 14, align: 'center', cx: 646.89, y: 277.32, maxWidth: 240 }, // Program (shrinks to fit the dots)
+                    { id: 'input7',  font: 'data',   size: 14, align: 'center', cx: 704.30, y: 256.80 }, // Exam Year
+                    { id: 'input9',  font: 'data',   size: 14, align: 'center', cx: 554.11, y: 236.32 }, // CGPA
+                    { id: 'input0',  font: 'data',   size: 13, align: 'left',   x: 95,      y: 428.32 }, // Sl No
+                    { id: 'input11', font: 'data',   size: 14, align: 'left',   x: 150,     y: 81.28 }, // Date
+                ]
             }
         };
 
-        // Pick degree from ?degree=bsc|msc (defaults to bsc).
-        const degree = (new URLSearchParams(location.search).get('degree') || 'bsc').toLowerCase();
-        const CONFIG = CONFIGS[degree] || CONFIGS.bsc;
+        // Pick degree from ?degree=bsc|msc|mscpro (defaults to bsc).
+        const requested = (new URLSearchParams(location.search).get('degree') || 'bsc').toLowerCase();
+        const degree = CONFIGS[requested] ? requested : 'bsc';
+        const CONFIG = CONFIGS[degree];
+        // Drop fields that belong to another degree only (data-only), or that this
+        // degree's certificate doesn't print (data-skip), e.g. for M.Sc Professional.
+        document.querySelectorAll('[data-only]').forEach(el => {
+            if (el.dataset.only !== degree) el.remove();
+        });
+        document.querySelectorAll('[data-skip]').forEach(el => {
+            if (el.dataset.skip.split(' ').includes(degree)) el.remove();
+        });
         document.title = CONFIG.title;
         document.getElementById('heading').textContent = CONFIG.title;
 
@@ -303,16 +331,21 @@
                 const text = val(f.id);
                 if (!text) return; // leave blank lines untouched
                 const font = fonts[f.font];
+                let size = f.size;
+                if (f.maxWidth) {
+                    const w = font.widthOfTextAtSize(text, size);
+                    if (w > f.maxWidth) size = size * f.maxWidth / w; // shrink long values to fit
+                }
                 let x = f.x;
                 if (f.align === 'center') {
-                    const w = font.widthOfTextAtSize(text, f.size);
+                    const w = font.widthOfTextAtSize(text, size);
                     x = f.cx - w / 2;
                 }
                 // All values bold. Times uses a real bold face; Lucida Calligraphy has no
                 // bold variant, so faux-bold it with a second, slightly offset strike.
-                page.drawText(text, { x, y: f.y, size: f.size, font, color: INK });
+                page.drawText(text, { x, y: f.y, size, font, color: INK });
                 if (f.font === 'callig') {
-                    page.drawText(text, { x: x + 0.4, y: f.y, size: f.size, font, color: INK });
+                    page.drawText(text, { x: x + 0.4, y: f.y, size, font, color: INK });
                 }
             });
 
