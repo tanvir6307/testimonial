@@ -1,20 +1,20 @@
-# Testimonial Generator — Department of Physics, Jagannath University
+# Testimonial Generator: Department of Physics, Jagannath University
 
-A lightweight, fully client-side web app for producing **print-ready B.Sc / M.Sc / M.Sc (Professional) testimonials**. Faculty fill in a short form and download a **true vector PDF** — the text is stamped directly onto the official certificate template (no images, no blur, small file size).
+A lightweight, fully client-side web app for producing **print-ready B.Sc / M.Sc / M.Sc (Professional) testimonials**. Faculty fill in a short form and download a **true vector PDF**. The text is stamped directly onto the official certificate template (no images, no blur, small file size).
 
-Everything runs in the browser. There is **no backend, no build step, and no internet requirement** once the files are in place — it even works by double-clicking `index.html`.
+Everything runs in the browser. There is **no backend, no build step, and no internet requirement** once the files are in place. It even works by double-clicking `index.html`.
 
 ---
 
 ## Features
 
-- **Vector output** — real, selectable text drawn onto the original certificate PDF. Sharp at any zoom; typical file size ~280 KB (vs. ~1 MB for the old image-based version).
-- **Native A4 landscape** — exactly 297 × 210 mm with an even 8.5 mm border margin on all four sides. Print at **Actual size / 100%** — no "fit to page" needed.
-- **Three programs** — separate, pixel-tuned layouts for B.Sc, M.Sc and M.Sc (Professional).
-- **Custom fonts embedded** — student/parent names render in a calligraphy script; all filled-in values are bold.
-- **Offline & self-contained** — the templates and font are embedded as base64 in `assets.js`; the PDF libraries are vendored locally. No CDN, no server needed.
-- **Keyboard friendly** — `↑` / `↓` / `Enter` move between fields; `Enter` on the last field downloads.
-- **Preview or Download** — open the PDF in a new tab, or save it named after the Student ID.
+- **Vector output**: real, selectable text drawn onto the original certificate PDF. Sharp at any zoom; typical file size ~280 KB (vs. ~1 MB for the old image-based version).
+- **Native A4 landscape**: exactly 297 × 210 mm with an even 8.5 mm border margin on all four sides. Print at **Actual size / 100%**; no "fit to page" needed.
+- **Three programs**: separate, pixel-tuned layouts for B.Sc, M.Sc and M.Sc (Professional).
+- **Custom fonts embedded**: student/parent names render in a calligraphy script; all filled-in values are bold.
+- **Offline & self-contained**: the templates and font are embedded as base64 in `assets.js`; the PDF libraries are vendored locally. No CDN, no server needed.
+- **Keyboard friendly**: `↑` / `↓` / `Enter` move between fields; `Enter` on the last field downloads.
+- **Preview or Download**: open the PDF in a new tab, or save it named after the Student ID.
 
 ---
 
@@ -35,7 +35,7 @@ Empty fields are simply left blank on the certificate.
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Landing page — choose the degree |
+| `index.html` | Landing page: choose the degree |
 | `form.html` | The generator form (reads `?degree=bsc` / `?degree=msc` / `?degree=mscpro`) |
 | `assets.js` | Base64-embedded certificate templates + calligraphy font |
 | `pdf-lib.min.js` | PDF creation/editing library (local) |
@@ -44,12 +44,12 @@ Empty fields are simply left blank on the certificate.
 
 **Source files in `Extra/` (only needed to regenerate `assets.js`):**
 
-- `BSc Certificate A4.pdf`, `MSc Certificate A4.pdf` — the **A4 templates actually used by the app**
-- `MSc Professional Certificate.pdf` — the A4 M.Sc (Professional) template; source: `MSc Professional A4.docx`
-- `BSc Certificate A4.docx`, `MSc A4.docx` — A4 Word sources, if the wording ever needs editing
-- `calligrafy.ttf` — the name font
-- `BSc Certificate.pdf` / `.docx`, `MSc Certificate.pdf`, `MSc.docx` — the original **US Letter** versions, kept for reference only
-- other `.ttf`/`.TTF` files — currently unused
+- `BSc Certificate A4.pdf`, `MSc Certificate A4.pdf`: the **A4 templates actually used by the app**
+- `MSc Professional Certificate.pdf`: the A4 M.Sc (Professional) template; source: `MSc Professional A4.docx`
+- `BSc Certificate A4.docx`, `MSc A4.docx`: A4 Word sources, if the wording ever needs editing
+- `calligrafy.ttf`: the name font
+- `BSc Certificate.pdf` / `.docx`, `MSc Certificate.pdf`, `MSc.docx`: the original **US Letter** versions, kept for reference only
+- other `.ttf`/`.TTF` files: currently unused
 
 ---
 
@@ -91,9 +91,9 @@ with open("assets.js", "w", encoding="utf-8") as f:
 
 The original Word certificates were **US Letter landscape** (792 × 612 pt), so printing them on A4 left ~17.6 mm of unused paper on one side.
 
-The templates have since been **re-created at A4 landscape in Word** (`841.92 × 595.32 pt` = 297 × 210 mm). Word redrew its page border for the new size, so the frame keeps an even **8.5 mm margin on all four sides** with no scaling or distortion. The app stamps text straight onto these A4 templates — there is no resizing step.
+The templates have since been **re-created at A4 landscape in Word** (`841.92 × 595.32 pt` = 297 × 210 mm). Word redrew its page border for the new size, so the frame keeps an even **8.5 mm margin on all four sides** with no scaling or distortion. The app stamps text straight onto these A4 templates; there is no resizing step.
 
-> If you edit the A4 `.docx` files, keep the page size at **A4 / landscape** and re-export to PDF, then regenerate `assets.js` **and** re-check the coordinates below — changing the wording reflows the text.
+> If you edit the A4 `.docx` files, keep the page size at **A4 / landscape** and re-export to PDF, then regenerate `assets.js` **and** re-check the coordinates below, because changing the wording reflows the text.
 
 ### Adjusting text placement
 
